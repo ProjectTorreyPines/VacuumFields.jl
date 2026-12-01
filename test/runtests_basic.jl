@@ -111,6 +111,25 @@ end
     fixed2free(Gfixed, coils, Rs, Zs; flux_cps, saddle_cps)
 end
 
+@testset "boundary flux past the separatrix" begin
+    gfree = readg((@__DIR__) * "/equilibria/g150219.03200_free"; set_time=0.0)
+    cc0 = cocos(gfree; clockwise_phi=false).cocos
+    G = efit(transform_cocos(gfree, cc0, 11), 11)
+    ψaxis, ψsep = psi_limits(G)
+
+    # move the boundary flux just outside the separatrix, where the flux surface does not close
+    G.psi = range(ψaxis, ψaxis + 1.001 * (ψsep - ψaxis), length(G.psi))
+    @test plasma_boundary_psi(G; precision=0.0) == (nothing, nothing)
+
+    # falls back to the last closed flux surface and its flux
+    Sb, ψb = VacuumFields.plasma_boundary_psi_w_fallback(G)
+    @test Sb isa MXHEquilibrium.Boundary
+    @test MXHEquilibrium.in_boundary(Sb, magnetic_axis(G))
+    @test abs(ψb - ψsep) < 1e-3 * abs(ψsep - ψaxis)
+
+    fixed2free(G, coils, gfree.r, gfree.z)
+end
+
 @testset "current_BtIp" begin
     fixed_pp = (@__DIR__) * "/equilibria/g150219.03200_fix"
     free_pp = (@__DIR__) * "/equilibria/g150219.03200_free"
