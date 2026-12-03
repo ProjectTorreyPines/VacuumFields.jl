@@ -5,7 +5,7 @@ function plasma_boundary_psi_w_fallback(EQ::MXHEquilibrium.AbstractEquilibrium)
     Sb, ψb = MXHEquilibrium.plasma_boundary_psi(EQ; precision=0.0)
     if Sb === nothing
         # if the original boundary specified in EQfixed does not close, then find LCFS boundary
-        Sb, ψb = MXHEquilibrium.plasma_boundary(EQ)
+        Sb, ψb = MXHEquilibrium.plasma_boundary_psi(EQ)
     end
     return Sb, ψb
 end
